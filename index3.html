@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amigo Secreto Navideño</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+      url('https://cdn.pixabay.com/photo/2016/11/29/13/37/christmas-background-1869902_1280.jpg') no-repeat center center fixed;
+    background-size: cover;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding-top: 40px;
+  }
+
+  h1 { font-size: 3rem; margin-bottom: 20px; text-shadow: 2px 2px 8px #000; text-align: center; }
+
+  .login-box, .panel {
+    background-color: rgba(255, 255, 255, 0.15);
+    padding: 20px 40px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(255,255,255,0.3);
+    margin-top: 20px;
+    width: 400px;
+    max-width: 95%;
+  }
+
+  input {
+    display: block;
+    margin: 10px auto;
+    padding: 8px;
+    border-radius: 5px;
+    border: none;
+    width: 90%;
+    text-align: center;
+    font-size: 16px;
+  }
+
+  button {
+    background-color: #e63946;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.3s;
+    font-size: 16px;
+  }
+
+  button:hover { background-color: #ff4d6d; }
+
+  ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; }
+
+  li {
+    background: rgba(255, 255, 255, 0.2);
+    margin: 5px;
+    padding: 10px 15px;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    min-width: 120px;
+    text-align: center;
+    animation: fadeIn 0.5s;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel { display: none; }
+  .visible { display: block; }
+
+  /* Secciones de usuario */
+  #misDeseos, #amigoSecreto { margin-top: 20px; }
+
+  /* Responsive móvil */
+  @media (max-width: 768px) {
+    h1 { font-size: 28px; }
+    input, button { font-size: 18px; padding: 12px; }
+    .login-box, .panel { padding: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>🎄 Amigo Secreto Navideño 🎁</h1>
+
+<!-- LOGIN -->
+<div id="login" class="login-box">
+  <h2>Iniciar Sesión</h2>
+  <input type="text" id="nombre" placeholder="Tu nombre">
+  <input type="password" id="clave" placeholder="Clave (solo admin o tu clave)">
+  <button onclick="ingresar()">Entrar</button>
+  <button onclick="mostrarRegistro()" style="background:#555;">Registrarse</button>
+  <p id="mensaje"></p>
+</div>
+
+<!-- REGISTRO -->
+<div id="registro" class="login-box" style="display:none;">
+  <h2>Registro de Usuario</h2>
+  <input type="text" id="regNombre" placeholder="Tu nombre completo">
+  <input type="password" id="regClave" placeholder="Crea tu clave (4 dígitos)">
+  <button onclick="registrarUsuario()">Registrarse</button>
+  <p id="mensajeRegistro"></p>
+  <p style="margin-top:10px;">¿Ya tienes cuenta? <button onclick="mostrarLogin()" style="background:#555;">Inicia sesión</button></p>
+</div>
+
+<!-- ADMIN -->
+<div id="panelAdmin" class="panel">
+  <h2>Panel del Administrador 🧑‍💼</h2>
+
+  <h3>Agregar Participante</h3>
+  <input type="text" id="nuevoParticipante" placeholder="Nombre participante">
+  <button onclick="agregarParticipante()">Agregar</button>
+
+  <h3>Lista de Participantes</h3>
+  <ul id="listaParticipantes"></ul>
+
+  <button onclick="realizarSorteo()">🎁 Realizar sorteo</button>
+  <h3>Resultados del Sorteo</h3>
+  <ul id="resultadosSorteo"></ul>
+
+  <button onclick="cerrarSesion()">Cerrar sesión</button>
+  <button onclick="reiniciarTodo()" style="background:#555;margin-top:10px;">🔄 Reiniciar Todo</button>
+</div>
+
+<!-- USUARIO -->
+<div id="panelUser" class="panel">
+  <h2>Bienvenido <span id="nombreUsuario"></span> 🎅</h2>
+
+  <!-- BOTONES -->
+  <div style="margin-bottom:20px;">
+    <button onclick="mostrarSeccion('misDeseos')">🎁 Mis Deseos</button>
+    <button onclick="mostrarSeccion('amigoSecreto')">🎄 Mi Amigo Secreto</button>
+  </div>
+
+  <!-- MIS DESEOS -->
+  <div id="misDeseos" style="display:none;">
+    <h3>Tu Lista de Deseos 🎁</h3>
+    <input type="text" id="nuevoDeseo" placeholder="Escribe un deseo">
+    <button onclick="agregarDeseo()">Agregar</button>
+    <ul id="listaDeseos"></ul>
+  </div>
+
+  <!-- AMIGO SECRETO -->
+  <div id="amigoSecreto" style="display:none;">
+    <h3>Tu Amigo Secreto 🎁</h3>
+    <div id="resultadoUsuario"></div>
+  </div>
+
+  <button onclick="cerrarSesion()" style="margin-top:20px;">Cerrar sesión</button>
+</div>
+
+<script>
+let participantes = JSON.parse(localStorage.getItem("participantes")) || [];
+let sorteos = JSON.parse(localStorage.getItem("sorteos")) || {};
+let contraseñas = JSON.parse(localStorage.getItem("contraseñas")) || {}; 
+let usuarioActual = "";
+
+// LIMPIAR SECCIONES USUARIO
+function limpiarSeccionesUsuario() {
+  document.getElementById('misDeseos').style.display = 'none';
+  document.getElementById('amigoSecreto').style.display = 'none';
+  document.getElementById('listaDeseos').innerHTML = '';
+  document.getElementById('resultadoUsuario').innerHTML = '';
+}
+
+// LOGIN
+function ingresar() {
+  const nombre = document.getElementById('nombre').value.trim();
+  const clave = document.getElementById('clave').value.trim();
+  const mensaje = document.getElementById('mensaje');
+
+  if (nombre === 'adm1' && clave === '0210') {
+    usuarioActual = 'adm1';
+    mostrarPanel('admin');
+    mensaje.textContent = '';
+    actualizarListaParticipantes();
+    return;
+  }
+
+  if (!participantes.includes(nombre)) {
+    mensaje.textContent = 'Usuario no encontrado, regístrate primero.';
+    return;
+  }
+
+  if (contraseñas[nombre] && contraseñas[nombre] === clave) {
+    usuarioActual = nombre;
+    limpiarSeccionesUsuario();
+    mostrarPanel('user');
+    mensaje.textContent = '';
+  } else {
+    mensaje.textContent = 'Contraseña incorrecta ❌';
+  }
+}
+
+// REGISTRO
+function mostrarRegistro() {
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('registro').style.display = 'block';
+  document.getElementById('mensaje').textContent = '';
+  document.getElementById('mensajeRegistro').textContent = '';
+}
+function mostrarLogin() {
+  document.getElementById('login').style.display = 'block';
+  document.getElementById('registro').style.display = 'none';
+}
+function registrarUsuario() {
+  const nombre = document.getElementById('regNombre').value.trim();
+  const clave = document.getElementById('regClave').value.trim();
+  const mensajeRegistro = document.getElementById('mensajeRegistro');
+
+  if (!nombre || !clave) { mensajeRegistro.textContent = "Llena ambos campos."; return; }
+  if (clave.length !== 4 || isNaN(clave)) { mensajeRegistro.textContent = "La clave debe tener 4 dígitos."; return; }
+  if (participantes.includes(nombre)) { mensajeRegistro.textContent = "Este nombre ya está registrado."; return; }
+
+  participantes.push(nombre);
+  contraseñas[nombre] = clave;
+  localStorage.setItem("participantes", JSON.stringify(participantes));
+  localStorage.setItem("contraseñas", JSON.stringify(contraseñas));
+
+  mensajeRegistro.textContent = "Registro exitoso 🎉, ahora inicia sesión.";
+  mensajeRegistro.style.color = "lightgreen";
+  document.getElementById('regNombre').value = '';
+  document.getElementById('regClave').value = '';
+  setTimeout(mostrarLogin, 1500);
+}
+
+// PANEL
+function mostrarPanel(tipo) {
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('registro').style.display = 'none';
+  if (tipo === 'admin') document.getElementById('panelAdmin').classList.add('visible');
+  else {
+    document.getElementById('panelUser').classList.add('visible');
+    document.getElementById('nombreUsuario').textContent = usuarioActual;
+  }
+}
+function cerrarSesion() {
+  usuarioActual = "";
+  document.getElementById('panelAdmin').classList.remove('visible');
+  document.getElementById('panelUser').classList.remove('visible');
+  document.getElementById('login').style.display = 'block';
+  document.getElementById('nombre').value = '';
+  document.getElementById('clave').value = '';
+}
+
+// ADMIN
+function agregarParticipante() {
+  const nombre = document.getElementById('nuevoParticipante').value.trim();
+  if (nombre && !participantes.includes(nombre) && nombre !== 'adm1') {
+    participantes.push(nombre);
+    localStorage.setItem("participantes", JSON.stringify(participantes));
+    actualizarListaParticipantes();
+    document.getElementById('nuevoParticipante').value = '';
+  }
+}
+function actualizarListaParticipantes() {
+  const lista = document.getElementById('listaParticipantes');
+  lista.innerHTML = "";
+  participantes.forEach(p => {
+    const li = document.createElement('li');
+    li.textContent = p;
+    if (p !== 'adm1') {
+      const btnEliminar = document.createElement('button');
+      btnEliminar.textContent = "❌";
+      btnEliminar.style.marginLeft = "10px";
+      btnEliminar.style.background = "#ff4d6d";
+      btnEliminar.onclick = () => borrarParticipante(p);
+      li.appendChild(btnEliminar);
+    }
+    lista.appendChild(li);
+  });
+}
+function borrarParticipante(nombre) {
+  if (confirm(`¿Seguro que quieres eliminar a ${nombre}?`)) {
+    participantes = participantes.filter(p => p !== nombre);
+    localStorage.setItem("participantes", JSON.stringify(participantes));
+    delete contraseñas[nombre];
+    localStorage.setItem("contraseñas", JSON.stringify(contraseñas));
+    localStorage.removeItem("deseos_" + nombre);
+    actualizarListaParticipantes();
+  }
+}
+function realizarSorteo() {
+  if (participantes.length < 2) { alert("Debe haber al menos 2 participantes."); return; }
+  let mezclados = [...participantes].sort(() => Math.random() - 0.5);
+  for (let i = 0; i < mezclados.length; i++) { if (mezclados[i] === participantes[i]) { return realizarSorteo(); } }
+  sorteos = {};
+  participantes.forEach((p, i) => { sorteos[p] = mezclados[i]; });
+  localStorage.setItem("sorteos", JSON.stringify(sorteos));
+  mostrarResultadosSorteo();
+}
+function mostrarResultadosSorteo() {
+  const lista = document.getElementById('resultadosSorteo');
+  lista.innerHTML = "";
+  for (let p in sorteos) {
+    const li = document.createElement('li');
+    li.textContent = `${p} → ${sorteos[p]}`;
+    lista.appendChild(li);
+  }
+}
+function reiniciarTodo() {
+  if (confirm("¿Seguro que quieres reiniciar todo y borrar todos los datos?")) {
+    participantes = []; contraseñas = {}; sorteos = {};
+    localStorage.removeItem("participantes");
+    localStorage.removeItem("contraseñas");
+    localStorage.removeItem("sorteos");
+    for (let key in localStorage) { if (key.startsWith("deseos_")) localStorage.removeItem(key); }
+    actualizarListaParticipantes();
+    cerrarSesion();
+    alert("¡Todos los datos han sido eliminados! 🎉");
+  }
+}
+
+// USUARIO
+function mostrarSeccion(seccion) {
+  document.getElementById('misDeseos').style.display = 'none';
+  document.getElementById('amigoSecreto').style.display = 'none';
+  document.getElementById('listaDeseos').innerHTML = '';
+  document.getElementById('resultadoUsuario').innerHTML = '';
+  document.getElementById(seccion).style.display = 'block';
+  if (seccion === 'misDeseos') mostrarMisDeseos();
+  else if (seccion === 'amigoSecreto') mostrarAmigoSecreto();
+}
+
+function mostrarMisDeseos() {
+  const listaDeseos = document.getElementById('listaDeseos');
+  listaDeseos.innerHTML = '';
+  const deseosPropios = JSON.parse(localStorage.getItem("deseos_" + usuarioActual)) || [];
+  deseosPropios.forEach(d => {
+    const li = document.createElement('li');
+    li.textContent = d;
+    listaDeseos.appendChild(li);
+  });
+}
+
+function mostrarAmigoSecreto() {
+  const resultado = document.getElementById('resultadoUsuario');
+  resultado.innerHTML = '';
+  if (sorteos[usuarioActual]) {
+    const personaAsignada = sorteos[usuarioActual];
+    resultado.innerHTML = `<p>Te tocó regalar a: <strong>${personaAsignada}</strong></p>`;
+    const deseosAsignado = JSON.parse(localStorage.getItem("deseos_" + personaAsignada)) || [];
+    if (deseosAsignado.length > 0) {
+      const ul = document.createElement('ul');
+      deseosAsignado.forEach(d => {
+        const li = document.createElement('li');
+        li.textContent = d;
+        ul.appendChild(li);
+      });
+      resultado.appendChild(ul);
+    } else {
+      resultado.innerHTML += `<p>${personaAsignada} aún no ha agregado deseos 🎁</p>`;
+    }
+  } else {
+    resultado.innerHTML = `<p>El sorteo aún no se ha realizado.</p>`;
+  }
+}
+
+function agregarDeseo() {
+  const deseo = document.getElementById('nuevoDeseo').value.trim();
+  if (deseo) {
+    const deseos = JSON.parse(localStorage.getItem("deseos_" + usuarioActual)) || [];
+    deseos.push(deseo);
+    localStorage.setItem("deseos_" + usuarioActual, JSON.stringify(deseos));
+    document.getElementById('nuevoDeseo').value = '';
+    mostrarMisDeseos();
+  }
+}
+</script>
+
+</body>
+</html>
